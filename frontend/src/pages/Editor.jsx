@@ -1,12 +1,14 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import Loader from "../components/Loader";
 
 const Editor = () => {
   const { id } = useParams();
-  console.log(id);
   const navigate = useNavigate();
+
   const [saving, setSaving] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [formData, setFormData] = useState({
     heading: "",
     content: "",
@@ -14,6 +16,28 @@ const Editor = () => {
     category: "",
     hashTags: "",
   });
+
+  const SERVER_URL = import.meta.env.VITE_SERVER_DOMAIN;
+
+  // Check if user is authenticated
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await axios.get(`${SERVER_URL}/user/me`, {
+          withCredentials: true,
+        });
+        if (res.data.success) {
+          setIsAuthenticated(true);
+        } else {
+          navigate("/login");
+        }
+      } catch (error) {
+        // User is not logged in, redirect to login
+        navigate("/login");
+      }
+    };
+    checkAuth();
+  }, [navigate, SERVER_URL]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -45,21 +69,19 @@ const Editor = () => {
 
       if (id) {
         // Update existing blog
-        await axios.put(`http://localhost:3000/blog/update/${id}`, blogData, {
+        await axios.put(`${SERVER_URL}/blog/update/${id}`, blogData, {
           withCredentials: true,
         });
         navigate(`/blog/${id}`);
       } else {
         // Create new blog
-        const res = await axios.post(
-          "http://localhost:3000/blog/create",
-          blogData,
-          { withCredentials: true },
-        );
+        const res = await axios.post(`${SERVER_URL}/blog/create`, blogData, {
+          withCredentials: true,
+        });
         navigate(`/blog/${res.data.blog._id}`);
       }
     } catch (error) {
-      console.log(error);
+      console.error("Error saving blog:", error);
       alert(
         error.response?.data?.message ||
           `Failed to ${id ? "update" : "create"} blog`,
@@ -71,9 +93,9 @@ const Editor = () => {
 
   const getBlogData = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/blog/${id}`);
+      const res = await axios.get(`${SERVER_URL}/blog/${id}`);
       const blog = res.data.blog;
-      console.log(blog);
+
       setFormData({
         heading: blog.heading || "",
         content: blog.content || "",
@@ -82,15 +104,24 @@ const Editor = () => {
         hashTags: blog.hashTags ? blog.hashTags.join(", ") : "",
       });
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching blog data:", error);
     }
   };
 
   useEffect(() => {
-    if (id) {
+    if (id && isAuthenticated) {
       getBlogData();
     }
-  }, []);
+  }, [id, isAuthenticated]);
+
+  // Don't render editor until authentication is checked
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader message="Verifying authentication..." />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

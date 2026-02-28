@@ -1,31 +1,58 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import Loader from "../components/Loader";
 
 const Blog = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+
   const [blog, setBlog] = useState(null);
   const [user, setUser] = useState(null);
 
+  const SERVER_URL = import.meta.env.VITE_SERVER_DOMAIN;
+
   const getBlogs = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/blog/${id}`);
-      console.log(res.data);
+      const res = await axios.get(`${SERVER_URL}/blog/${id}`);
       setBlog(res.data.blog);
     } catch (error) {
-      console.log(error?.message);
+      console.error("Error fetching blog details:", error?.message);
     }
   };
+
   const getUser = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/user/me`, {
+      const res = await axios.get(`${SERVER_URL}/user/me`, {
         withCredentials: true,
       });
-      console.log(res.data);
-      setUser(res.data.user);
+      if (res.data.success) {
+        setUser(res.data.user);
+      }
     } catch (error) {
-      console.log(error);
+      if (error.response && error.response.status === 401) {
+        console.log("User not logged in");
+      } else {
+        console.error("Error fetching user:", error);
+      }
+    }
+  };
+
+  const handleDelete = async () => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this blog?",
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      await axios.delete(`${SERVER_URL}/blog/delete/${id}`, {
+        withCredentials: true,
+      });
+      navigate("/");
+    } catch (error) {
+      console.error("Error deleting blog:", error);
+      alert("Failed to delete blog. Please try again.");
     }
   };
 
@@ -35,11 +62,7 @@ const Blog = () => {
   }, []);
 
   if (!blog) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        Loading...
-      </div>
-    );
+    return <Loader />;
   }
 
   const {
@@ -87,16 +110,24 @@ const Blog = () => {
             <span>{new Date(createdAt).toLocaleDateString()}</span>
           </div>
           <span className="">
-            <span className="capitalize font-semibold px-2">
+            {/* <span className="capitalize font-semibold px-2">
               💖 {likeCount}
-            </span>
+            </span> */}
             {user?._id === author?._id && (
-              <span
-                onClick={() => navigate(`/editor/${id}`)}
-                className="capitalize font-semibold px-2 text-gray-500 text-sm cursor-pointer hover:text-gray-800"
-              >
-                Edit
-              </span>
+              <>
+                <span
+                  onClick={() => navigate(`/editor/${id}`)}
+                  className="capitalize font-semibold px-2 text-blue-500 text-sm cursor-pointer hover:text-blue-700transition-colors"
+                >
+                  Edit
+                </span>
+                <span
+                  onClick={handleDelete}
+                  className="capitalize font-semibold px-2 text-red-500 text-sm cursor-pointer hover:text-red-700 transition-colors"
+                >
+                  Delete
+                </span>
+              </>
             )}
           </span>
         </div>

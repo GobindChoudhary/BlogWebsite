@@ -1,18 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const Register = () => {
+  const SERVER_URL = import.meta.env.VITE_SERVER_DOMAIN;
   const navigate = useNavigate();
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // Check if user is already logged in
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await axios.get(`${SERVER_URL}/user/me`, {
+          withCredentials: true,
+        });
+        if (res.data.success) {
+          // User is already logged in, redirect to home
+          navigate("/");
+        }
+      } catch (error) {
+        // User is not logged in, stay on register page
+      }
+    };
+    checkAuth();
+  }, [navigate, SERVER_URL]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post(
-        "http://localhost:3000/user/register",
+      await axios.post(
+        `${SERVER_URL}/user/register`,
         {
           userName,
           email,
@@ -20,10 +39,9 @@ const Register = () => {
         },
         { withCredentials: true },
       );
-      console.log(res.data);
       navigate("/");
     } catch (error) {
-      console.log(error);
+      console.error("Registration failed:", error);
     }
   };
 
