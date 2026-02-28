@@ -19,14 +19,12 @@ const blogSchema = new mongoose.Schema(
       required: true,
     },
 
-    hashTags: [
-      {
-        type: [String],
-        default: [],
-      },
-    ],
+    hashTags: {
+      type: [String],
+      default: [],
+    },
 
-    user: {
+    author: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
