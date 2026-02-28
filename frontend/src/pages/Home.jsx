@@ -12,15 +12,11 @@ const Home = () => {
   const getAllBlogs = async () => {
     try {
       const res = await axios.get("http://localhost:3000/blog/all");
-
-      console.log(res.data.blogs);
       setBlogs(res.data.blogs);
     } catch (error) {
       console.log(error);
     }
   };
-
-  console.log(blogs);
 
   useEffect(() => {
     getAllBlogs();
@@ -28,7 +24,7 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <Hero />
+      <Hero setBlogs={setBlogs} getAllBlogs={getAllBlogs} />
       <div className="max-w-6xl mx-auto px-4 py-8">
         <h2 className="text-xl font-semibold text-gray-800 mb-6">
           Latest Posts

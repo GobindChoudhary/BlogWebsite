@@ -12,7 +12,7 @@ const Login = () => {
       const res = await axios.post("http://localhost:3000/user/login", {
         email,
         password,
-      });
+      },  { withCredentials: true }  );
       console.log(res.data);
       navigate("/");
     } catch (error) {

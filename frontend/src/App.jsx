@@ -1,10 +1,10 @@
 import Navbar from "./components/Navbar";
 import { Routes, Route } from "react-router-dom";
-import Login from "./pages/login";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
-import Blog from "./pages/blog";
-import Edit from "./pages/Edit";
+import Editor from "./pages/Editor";
+import Login from "./pages/Login";
+import Blog from "./pages/Blog";
 
 const App = () => {
   return (
@@ -14,7 +14,8 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/blog/:id" element={<Blog />} />
-        <Route path="/blog/edit/:id" element={<Edit />} />
+        <Route path="/editor" element={<Editor />} />
+        <Route path="/editor/:id" element={<Editor />} />
       </Routes>
     </div>
   );

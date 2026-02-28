@@ -12,7 +12,7 @@ const cookieOptions = {
 export async function userRegisterController(req, res) {
   try {
     const { userName, email, password } = req.body;
-    
+
     if (!userName || !email || !password) {
       return res.status(400).json({
         message: "userName, email and password are required",
@@ -60,8 +60,8 @@ export async function userLoginController(req, res) {
   try {
     const { email, password } = req.body;
 
-    const user = await userModel.findOne({email}).select("+password");
-    
+    const user = await userModel.findOne({ email }).select("+password");
+
     if (!user) {
       return res.status(401).json({
         message: "User with this email id doesn't exist",
@@ -99,7 +99,6 @@ export async function userLoginController(req, res) {
 
 export function userLogoutController(req, res) {
   try {
-   
     res.clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -118,9 +117,12 @@ export function userLogoutController(req, res) {
   }
 }
 
-// async function meController(req, res) {
-//   // User is already verified and attached by authMiddleware
-//   const user = req.user?.toObject ? req.user.toObject() : req.user;
-//   if (user?.password) delete user.password;
-//   return res.status(200).json({ user });
-// }
+export async function meController(req, res) {
+  try {
+    // User is already verified and attached by authMiddleware
+    const user = await userModel.findById(req.user).select("-password");
+    return res.status(200).json({ success: true, user });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}

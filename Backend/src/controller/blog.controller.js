@@ -152,3 +152,40 @@ export const getSingleBlogControler = async (req, res) => {
     });
   }
 };
+export const searchControler = async (req, res) => {
+  const query = req.query.query; // Get the actual search term
+  console.log("Search query:", query);
+
+  if (!query) {
+    return res.status(400).json({
+      success: false,
+      message: "Search query is required",
+    });
+  }
+
+  try {
+    const blog = await blogModel
+      .find({
+        $or: [
+          { heading: { $regex: query, $options: "i" } },
+          { category: { $regex: query, $options: "i" } },
+          { hashTags: { $regex: query, $options: "i" } },
+        ],
+      })
+      .populate("author")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      message: "Blog fetched successfully",
+      blog,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Error in fetching blog",
+      error,
+    });
+  }
+};

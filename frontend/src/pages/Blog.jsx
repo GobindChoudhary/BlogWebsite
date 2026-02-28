@@ -6,6 +6,7 @@ const Blog = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [blog, setBlog] = useState(null);
+  const [user, setUser] = useState(null);
 
   const getBlogs = async () => {
     try {
@@ -16,9 +17,21 @@ const Blog = () => {
       console.log(error?.message);
     }
   };
+  const getUser = async () => {
+    try {
+      const res = await axios.get(`http://localhost:3000/user/me`, {
+        withCredentials: true,
+      });
+      console.log(res.data);
+      setUser(res.data.user);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     getBlogs();
+    getUser();
   }, []);
 
   if (!blog) {
@@ -77,9 +90,14 @@ const Blog = () => {
             <span className="capitalize font-semibold px-2">
               💖 {likeCount}
             </span>
-            <span className="capitalize font-semibold px-2 text-gray-500 text-sm ">
-              Edit
-            </span>
+            {user?._id === author?._id && (
+              <span
+                onClick={() => navigate(`/editor/${id}`)}
+                className="capitalize font-semibold px-2 text-gray-500 text-sm cursor-pointer hover:text-gray-800"
+              >
+                Edit
+              </span>
+            )}
           </span>
         </div>
 
