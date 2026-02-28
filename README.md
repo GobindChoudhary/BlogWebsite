@@ -117,7 +117,7 @@ npm run dev
 
 ## 🌐 Deployment Details
 
-- **Backend**: Can be hosted on Render, Railway, or Heroku. Make sure to configure CORS allowed origins for your live frontend URL.
+- **Backend**: Can be hosted on Render. Make sure to configure CORS allowed origins for your live frontend URL.
 - **Frontend**: Can be deployed on Netlify or Vercel.
   - _Note for Netlify_: A `_redirects` file (`/* /index.html 200`) is located in the `/public` folder to ensure React Router handles SPA routing perfectly without throwing 404 errors.
 
